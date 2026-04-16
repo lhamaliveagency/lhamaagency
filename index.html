@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia Lhama — Curso de Streamers TikTok Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --orange: #E8621A;
+    --orange-light: #F5894A;
+    --orange-dark: #C04A0A;
+    --navy: #1A1F3C;
+    --navy-mid: #2A3060;
+    --red: #D42B2B;
+    --white: #FFFFFF;
+    --off-white: #FAF8F5;
+    --gray-100: #F3F1EE;
+    --gray-200: #E5E2DC;
+    --gray-400: #9A9590;
+    --gray-600: #5A5650;
+    --text: #1A1A1A;
+    --success: #1A7A4A;
+    --success-bg: #E8F5EF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ─── LOGIN ─── */
+  #screen-login {
+    background: var(--navy);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-login::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,98,26,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .login-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(10px);
+  }
+  .login-logo {
+    width: 180px;
+    margin: 0 auto 2rem;
+    display: block;
+  }
+  .login-logo svg { width: 100%; }
+  .login-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .login-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+  .warning-box {
+    background: rgba(232,98,26,0.15);
+    border: 1px solid rgba(232,98,26,0.35);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+  .warning-box p {
+    color: #F5894A;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .warning-box strong { color: #FFB380; }
+  .google-btn {
+    background: white;
+    color: #1A1A1A;
+    border: none;
+    border-radius: 12px;
+    padding: 0.9rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+  .google-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .google-btn svg { flex-shrink: 0; }
+  .login-terms { color: rgba(255,255,255,0.35); font-size: 0.75rem; }
+
+  /* ─── DASHBOARD ─── */
+  #screen-dashboard { background: var(--off-white); }
+
+  .topbar {
+    background: var(--navy);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-logo span { color: var(--orange); }
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+  }
+  .user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .deadline-pill {
+    background: rgba(212,43,43,0.2);
+    border: 1px solid rgba(212,43,43,0.4);
+    color: #FF6B6B;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .deadline-pill.ok {
+    background: rgba(26,122,74,0.2);
+    border-color: rgba(26,122,74,0.4);
+    color: #4ACA8A;
+  }
+  .logout-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.6);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .logout-btn:hover { border-color: rgba(255,255,255,0.5); color: white; }
+
+  .dashboard-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    color: white;
+  }
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .hero-title span { color: var(--orange); }
+  .hero-sub { color: rgba(255,255,255,0.55); font-size: 0.95rem; margin-bottom: 2rem; }
+
+  .progress-bar-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.1);
+    border-radius: 100px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.6s ease;
+  }
+
+  .modules-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  .modules-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+
+  .module-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--gray-200);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .module-card.locked { opacity: 0.55; pointer-events: none; }
+  .module-card.completed { border-color: rgba(26,122,74,0.3); }
+  .module-card:not(.locked):hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+  }
+  .module-num {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--gray-400);
+    flex-shrink: 0;
+  }
+  .module-card.active .module-num,
+  .module-card.in-progress .module-num {
+    background: var(--orange);
+    color: white;
+  }
+  .module-card.completed .module-num {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .module-info { flex: 1; }
+  .module-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+  .module-desc { font-size: 0.8rem; color: var(--gray-400); }
+  .module-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .badge-locked { background: var(--gray-100); color: var(--gray-400); }
+  .badge-available { background: rgba(232,98,26,0.1); color: var(--orange); }
+  .badge-progress { background: rgba(232,98,26,0.15); color: var(--orange-dark); }
+  .badge-done { background: var(--success-bg); color: var(--success); }
+
+  /* ─── MODULE VIEW ─── */
+  #screen-module { background: var(--off-white); }
+
+  .module-topbar {
+    background: var(--navy);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .back-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: rgba(255,255,255,0.5); color: white; }
+  .module-topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+  }
+  .module-topbar-title span { color: var(--orange); }
+
+  .module-content {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .lesson-list { margin-bottom: 2rem; }
+  .lesson-item {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lesson-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .lesson-item.completed { border-color: rgba(26,122,74,0.3); background: rgba(26,122,74,0.03); }
+  .lesson-check {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .lesson-item.completed .lesson-check {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+    font-size: 0.65rem;
+  }
+  .lesson-info {}
+  .lesson-title { font-weight: 600; font-size: 0.9rem; color: var(--navy); margin-bottom: 2px; }
+  .lesson-sub { font-size: 0.78rem; color: var(--gray-400); }
+
+  .lesson-content-box {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--gray-200);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .lesson-content-box.active { display: block; }
+
+  .lc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .lc-tag {
+    background: rgba(232,98,26,0.1);
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .lc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .lc-body { line-height: 1.8; color: #3A3A3A; font-size: 0.93rem; }
+  .lc-body h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 1.2rem 0 0.5rem;
+  }
+  .lc-body ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+  .lc-body li { margin-bottom: 4px; }
+  .lc-body strong { color: var(--navy); font-weight: 600; }
+  .lc-body .highlight {
+    background: rgba(232,98,26,0.08);
+    border-left: 3px solid var(--orange);
+    padding: 0.75rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1rem 0;
+    font-style: italic;
+  }
+
+  .mark-done-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1.25rem;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .mark-done-btn:hover { background: var(--orange-dark); transform: translateY(-1px); }
+  .mark-done-btn:disabled { background: var(--success); cursor: default; transform: none; }
+
+  /* ─── TEST ─── */
+  #screen-test { background: var(--off-white); }
+
+  .test-container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  .test-header-box {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    color: white;
+  }
+  .test-header-box h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .test-header-box p { color: rgba(255,255,255,0.55); font-size: 0.85rem; }
+
+  .question-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--gray-200);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .question-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+  .options-list { list-style: none; }
+  .option-item {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  .option-item:hover { border-color: var(--orange); background: rgba(232,98,26,0.04); }
+  .option-item.selected { border-color: var(--orange); background: rgba(232,98,26,0.08); color: var(--orange-dark); }
+  .option-item.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .option-item.wrong { border-color: var(--red); background: rgba(212,43,43,0.07); color: var(--red); }
+  .option-letter {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    background: var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+  .option-item.selected .option-letter { background: var(--orange); color: white; }
+  .option-item.correct .option-letter { background: var(--success); color: white; }
+  .option-item.wrong .option-letter { background: var(--red); color: white; }
+
+  .submit-test-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+  }
+  .submit-test-btn:hover { background: var(--orange-dark); }
+  .submit-test-btn:disabled { background: var(--gray-400); cursor: not-allowed; }
+
+  /* ─── TEST RESULT ─── */
+  .result-box {
+    background: white;
+    border-radius: 20px;
+    border: 1px solid var(--gray-200);
+    padding: 2.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    color: var(--orange);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .result-score.pass { color: var(--success); }
+  .result-score.fail { color: var(--red); }
+  .result-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+  .result-sub { font-size: 0.85rem; color: var(--gray-400); }
+
+  .result-actions { display: flex; gap: 12px; }
+  .btn-primary {
+    flex: 1;
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 0.9rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--orange-dark); }
+  .btn-secondary {
+    flex: 1;
+    background: white;
+    color: var(--navy);
+    border: 1.5px solid var(--gray-200);
+    padding: 0.9rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--navy); }
+
+  /* ─── CERTIFICATE ─── */
+  #screen-certificate {
+    background: var(--navy);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-certificate::before {
+    content: '';
+    position: absolute;
+    bottom: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,98,26,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cert-card {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    border: 4px solid var(--orange);
+  }
+  .cert-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 0.5rem;
+  }
+  .cert-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 0.3rem;
+  }
+  .cert-sub { font-size: 0.85rem; color: var(--gray-400); margin-bottom: 1.5rem; }
+  .cert-divider {
+    border: none;
+    border-top: 1px solid var(--gray-200);
+    margin: 1.5rem 0;
+  }
+  .cert-certifies { font-size: 0.85rem; color: var(--gray-600); margin-bottom: 0.75rem; }
+  .cert-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+  }
+  .cert-course {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    margin-bottom: 0.5rem;
+  }
+  .cert-course strong { color: var(--navy); }
+  .cert-date { font-size: 0.8rem; color: var(--gray-400); margin-bottom: 1.5rem; }
+  .cert-seal {
+    width: 80px; height: 80px;
+    border: 4px solid var(--orange);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    flex-direction: column;
+  }
+  .cert-seal-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orange);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .cert-actions { display: flex; gap: 12px; justify-content: center; }
+  .cert-download-btn {
+    background: var(--orange);
+    color: white;
+    border: none;
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .cert-download-btn:hover { background: var(--orange-dark); }
+  .cert-back-btn {
+    background: white;
+    color: var(--navy);
+    border: 1.5px solid var(--gray-200);
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .cert-back-btn:hover { border-color: var(--navy); }
+
+  /* ─── EXPIRED ─── */
+  #screen-expired {
+    background: var(--navy);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .expired-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(212,43,43,0.4);
+    border-radius: 24px;
+    padding: 3rem;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+  }
+  .expired-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  .expired-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #FF6B6B;
+    margin-bottom: 0.5rem;
+  }
+  .expired-sub { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.6; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .topbar { padding: 0.75rem 1rem; }
+    .hero-title { font-size: 1.4rem; }
+    .modules-container { padding: 1.25rem 1rem; }
+    .module-header { padding: 1rem; }
+    .test-container { padding: 1.25rem 1rem; }
+    .cert-card { padding: 2rem 1.25rem; }
+    .cert-name { font-size: 1.5rem; }
+    .result-actions, .cert-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ LOGIN ═══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div style="margin-bottom:2rem;"><img src="logoBranco.png" width="237" height="111" alt="Lhama Live Agency Academy"></div>
+    <div class="login-title">Academia Lhama</div>
+    <div class="login-sub">Curso de Formação de Streamers TikTok Live.<br>Da zero à performance profissional.</div>
+    <div class="warning-box">
+      <p>⚠️ <strong>Prazo de 7 dias:</strong> Ao iniciar o curso, você terá <strong>7 dias corridos</strong> para concluir todos os módulos. Após esse prazo, o acesso é encerrado.</p>
+    </div>
+    <button class="google-btn" onclick="loginWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 20 20"><path d="M19.6 10.23c0-.68-.06-1.36-.17-2H10v3.79h5.39a4.6 4.6 0 01-2 3.02v2.5h3.24c1.9-1.75 3-4.33 3-7.31z" fill="#4285F4"/><path d="M10 20c2.7 0 4.97-.89 6.63-2.42l-3.24-2.5c-.9.6-2.04.96-3.39.96-2.6 0-4.81-1.76-5.6-4.12H1.07v2.58A10 10 0 0010 20z" fill="#34A853"/><path d="M4.4 11.92A5.94 5.94 0 014.09 10c0-.67.12-1.31.31-1.92V5.5H1.07A10 10 0 000 10c0 1.62.39 3.15 1.07 4.5l3.33-2.58z" fill="#FBBC05"/><path d="M10 3.96c1.47 0 2.79.5 3.82 1.5L16.7 2.6C14.97.96 12.7 0 10 0 6.09 0 2.7 2.2 1.07 5.5L4.4 8.08C5.19 5.72 7.4 3.96 10 3.96z" fill="#EA4335"/></svg>
+      Entrar com Google
+    </button>
+    <p class="login-terms">Ao entrar, você concorda com os termos de uso da Academia Lhama</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ DASHBOARD ═══ -->
+<div id="screen-dashboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo"><img src="logoBranco.png" width="237" height="111" alt="Lhama Live Agency Academy"></div>
+    <div class="topbar-right">
+      <div class="deadline-pill" id="deadline-pill">⏳ 7 dias restantes</div>
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">U</div>
+        <span id="user-name-display">Usuário</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <div class="dashboard-hero">
+    <div class="hero-title">Seja bem-vindo, <span id="hero-name">Creator</span>!</div>
+    <div class="hero-sub">Continue de onde parou. Você tem até <strong id="deadline-display">—</strong> para concluir.</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Progresso geral</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modules-container">
+    <div class="modules-title">📚 Módulos do Curso</div>
+    <div id="modules-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ MODULE ═══ -->
+<div id="screen-module" class="screen">
+  <div class="module-topbar">
+    <button class="back-btn" onclick="showDashboard()">← Voltar</button>
+    <div class="module-topbar-title" id="module-topbar-title">Módulo</div>
+  </div>
+  <div class="module-content">
+    <div class="lesson-list" id="lesson-list"></div>
+    <div id="lesson-content-area"></div>
+    <div id="start-test-area"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ TEST ═══ -->
+<div id="screen-test" class="screen">
+  <div class="module-topbar">
+    <button class="back-btn" onclick="showModule(currentModuleIndex)">← Voltar</button>
+    <div class="module-topbar-title">Teste — <span id="test-module-name">Módulo</span></div>
+  </div>
+  <div class="test-container" id="test-container"></div>
+</div>
+
+<!-- ═══════════════════════════════════════ CERTIFICATE ═══ -->
+<div id="screen-certificate" class="screen">
+  <div class="cert-card" id="cert-card">
+    <div class="cert-brand"><img src="logoBranco.png" width="237" height="111" alt="Lhama Live Agency Academy"></div>
+    <div class="cert-title">Certificado de Conclusão</div>
+    <div class="cert-sub">Curso de Formação de Streamers TikTok Live</div>
+    <div class="cert-seal">
+      <div class="cert-seal-text">CURSO<br>CONCLUÍDO<br>✓</div>
+    </div>
+    <div class="cert-certifies">Certificamos que</div>
+    <div class="cert-name" id="cert-user-name">Nome do Creator</div>
+    <div class="cert-course">concluiu com aprovação o <strong>Curso de Formação de Streamers TikTok Live</strong></div>
+    <div class="cert-date" id="cert-date">Data de conclusão: —</div>
+    <hr class="cert-divider">
+    <div style="font-size:0.75rem;color:var(--gray-400);margin-bottom:1.5rem;">
+      Este certificado atesta que o creator domina os fundamentos de performance,<br>monetização e crescimento em TikTok LIVE.
+    </div>
+    <div class="cert-actions">
+      <button class="cert-download-btn" onclick="downloadCertificate()">⬇ Baixar Certificado</button>
+      <button class="cert-back-btn" onclick="showDashboard()">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ EXPIRED ═══ -->
+<div id="screen-expired" class="screen">
+  <div class="expired-card">
+    <div class="expired-icon">⏰</div>
+    <div class="expired-title">Prazo Encerrado</div>
+    <div class="expired-sub">Seu prazo de 7 dias para concluir o curso foi encerrado. Para retomar o acesso, entre em contato com a agência Lhama.</div>
+    <button class="google-btn" style="background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);" onclick="logout()">← Fazer logout</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════
+const MODULES = [
+  {
+    id: 1,
+    name: "Fundamentos do TikTok Live",
+    desc: "Ecossistema, mentalidade e monetização",
+    lessons: [
+      { id: "1.1", title: "Bem-vindo à Lhama", sub: "Apresentação e expectativas", content: `
+        <h3>O que é a Academia Lhama?</h3>
+        <p>Bem-vindo à Lhama Live Agency. Se você está aqui, foi aprovado para entrar em uma operação séria de performance em TikTok LIVE.</p>
+        <div class="highlight">"Nós não somos apenas uma agência que recruta pessoas para fazer live. Nosso trabalho é transformar creators comuns em streamers consistentes e profissionais."</div>
+        <h3>Como funciona a jornada</h3>
+        <p>Você passará por <strong>treinamento, implementação, acompanhamento e melhoria contínua</strong>. Nosso papel é te dar direção. Seu papel é executar.</p>
+        <h3>Alinhamento de expectativa</h3>
+        <p>Aqui você não vai encontrar promessa de dinheiro fácil. TikTok LIVE pode gerar renda real, mas isso exige <strong>disciplina, consistência e execução</strong>.</p>
+        <p>Se você seguir o processo corretamente, suas chances de crescer aumentam drasticamente.</p>
+      `},
+      { id: "1.2", title: "Como o TikTok Live Funciona", sub: "Algoritmo e distribuição", content: `
+        <h3>Como a plataforma distribui lives</h3>
+        <p>O TikTok testa sua live com pequenos grupos de pessoas. Se sua live <strong>retém audiência, recebe interação e mantém atividade</strong>, a plataforma entrega mais.</p>
+        <h3>O que faz uma live crescer</h3>
+        <ul>
+          <li>Retenção de audiência</li>
+          <li>Interação no chat</li>
+          <li>Tempo assistido</li>
+          <li>Consistência</li>
+          <li>Atividade contínua</li>
+        </ul>
+        <h3>O que mata uma live</h3>
+        <ul>
+          <li>Silêncio prolongado</li>
+          <li>Baixa energia</li>
+          <li>Pouca interação</li>
+          <li>Lives sem propósito</li>
+        </ul>
+        <div class="highlight">"O TikTok recompensa quem prende atenção. Live é performance, não sorte."</div>
+      `},
+      { id: "1.3", title: "Como Streamers Ganham Dinheiro", sub: "Gifts, diamantes e monetização", content: `
+        <h3>Gifts e Diamantes</h3>
+        <p>Durante a live, espectadores podem enviar presentes virtuais. Esses presentes geram <strong>diamantes</strong> dentro da plataforma, que depois podem ser convertidos conforme as regras aplicáveis.</p>
+        <h3>O que define quanto você ganha</h3>
+        <ul>
+          <li>Tamanho da audiência</li>
+          <li>Retenção dos viewers</li>
+          <li>Nível de engajamento</li>
+          <li>Capacidade de gerar gifting behavior</li>
+        </ul>
+        <div class="highlight">"Mais seguidores NÃO significa automaticamente mais dinheiro. Já vimos contas pequenas monetizarem melhor que contas grandes."</div>
+        <p>Quem entende audiência ganha mais do que quem só tem números.</p>
+      `},
+      { id: "1.4", title: "Erros dos Iniciantes", sub: "Como evitar as armadilhas", content: `
+        <h3>Os 4 erros mais comuns</h3>
+        <p><strong>Erro 1 — Expectativa Irreal:</strong> Querem resultado em poucos dias. TikTok LIVE é construção de longo prazo.</p>
+        <p><strong>Erro 2 — Falta de Consistência:</strong> Fazem 3 lives e desistem antes de ver resultado.</p>
+        <p><strong>Erro 3 — Improvisação Total:</strong> Entram sem estrutura, sem plano e sem energia.</p>
+        <p><strong>Erro 4 — Resistência ao Feedback:</strong> Não aceitam correções da agência ou da própria performance.</p>
+        <div class="highlight">"Seu sucesso aqui não depende de talento extraordinário. Depende de seguir o processo melhor que a maioria."</div>
+      `},
+    ],
+    quiz: [
+      { q: "Como o TikTok decide se distribui sua live para mais pessoas?", opts: ["Pela quantidade de seguidores que você tem","Pelo valor dos gifts recebidos","Pela retenção, interação e atividade da live","Pelo número de lives que você já fez"], ans: 2 },
+      { q: "O que define quanto um streamer ganha em TikTok LIVE?", opts: ["Apenas a quantidade de seguidores","Audiência, retenção, engajamento e gifting behavior","O horário em que faz a live","O número de batalhas que vence"], ans: 1 },
+      { q: "Qual é o maior erro de mentalidade de quem começa em TikTok LIVE?", opts: ["Fazer lives muito longas","Ter expectativas irreais e desistir cedo","Usar ring light de má qualidade","Postar muito conteúdo curto"], ans: 1 },
+      { q: "O que faz uma live MORRER segundo o algoritmo do TikTok?", opts: ["Ter muitos viewers ao mesmo tempo","Silêncio, baixa energia e pouca interação","Fazer CTA de gifts com frequência","Ter fundo organizado"], ans: 1 },
+    ]
+  },
+  {
+    id: 2,
+    name: "Setup Profissional",
+    desc: "Equipamento, cenário, iluminação e presença",
+    lessons: [
+      { id: "2.1", title: "Setup Mínimo Ideal", sub: "Equipamentos essenciais", content: `
+        <h3>Você não precisa de equipamento caro</h3>
+        <p>Uma das maiores desculpas de quem quer começar é achar que precisa de equipamento caro. Não precisa. Mas precisa do básico bem feito.</p>
+        <h3>Setup obrigatório</h3>
+        <ul>
+          <li>Celular com boa câmera</li>
+          <li>Internet estável (Wi-Fi de preferência)</li>
+          <li>Ring light ou iluminação frontal</li>
+          <li>Tripé ou suporte fixo</li>
+          <li>Ambiente silencioso</li>
+        </ul>
+        <div class="highlight">"Celular + Wi-Fi + Ring Light + Sua Energia = Resultado."</div>
+        <h3>Erros mais comuns de setup</h3>
+        <ul>
+          <li>Fazer live segurando o celular na mão</li>
+          <li>Câmera tremendo</li>
+          <li>Áudio ruim ou com eco</li>
+          <li>Internet instável</li>
+        </ul>
+      `},
+      { id: "2.2", title: "Cenário e Ambiente", sub: "Como montar um fundo profissional", content: `
+        <h3>Seu cenário comunica antes de você falar</h3>
+        <p>Seu ambiente comunica sua qualidade antes mesmo de você abrir a boca. Um bom cenário precisa ser organizado, limpo, visualmente agradável e sem distrações excessivas.</p>
+        <h3>Fundos recomendados</h3>
+        <ul>
+          <li>Parede limpa com iluminação LED</li>
+          <li>Setup de creator / desk organizado</li>
+          <li>Fundo neutro bem arrumado</li>
+          <li>Elementos decorativos discretos</li>
+        </ul>
+        <h3>Fundos a evitar</h3>
+        <ul>
+          <li>Bagunça visível</li>
+          <li>Cama desarrumada</li>
+          <li>Ambiente escuro ou poluído visualmente</li>
+          <li>Roupa espalhada</li>
+        </ul>
+        <div class="highlight">"Seu cenário deve parecer intencional, não improvisado."</div>
+      `},
+      { id: "2.3", title: "Iluminação e Câmera", sub: "Ângulos e enquadramento correto", content: `
+        <h3>Regra principal de iluminação</h3>
+        <p>A luz deve <strong>sempre</strong> vir de frente para você. Posicione a ring light na altura dos olhos, levemente acima do rosto, centralizada.</p>
+        <h3>Erros de iluminação</h3>
+        <ul>
+          <li>Luz atrás do creator (cria silhueta)</li>
+          <li>Luz lateral extrema (cria sombras duras)</li>
+          <li>Ambiente escuro</li>
+          <li>Ring light muito forte e próxima</li>
+        </ul>
+        <h3>Regras de enquadramento</h3>
+        <p>Câmera na altura dos olhos, meio torso visível, pequeno espaço acima da cabeça, corpo centralizado.</p>
+        <div class="highlight">"Boa iluminação pode fazer um celular parecer câmera profissional. Má iluminação destrói até setup caro."</div>
+      `},
+      { id: "2.4", title: "Aparência e Presença", sub: "Como se apresentar em câmera", content: `
+        <h3>Vestimenta profissional</h3>
+        <p>Use roupas adequadas, bem apresentadas e coerentes com seu posicionamento. Evite roupas que possam gerar problemas com moderação: decotes excessivos, roupas cor da pele muito reveladoras.</p>
+        <h3>Postura e presença</h3>
+        <p>Sente-se ou posicione-se ereto, ombros alinhados, rosto visível, olhando para câmera frequentemente.</p>
+        <div class="highlight">"Em vídeo e live: você precisa parecer 20% mais energético do que na vida real."</div>
+        <h3>Linguagem corporal</h3>
+        <p>Use as mãos, expressões faciais e movimento moderado. Quem domina presença em câmera já começa na frente.</p>
+      `},
+    ],
+    quiz: [
+      { q: "Qual é a regra principal de iluminação para lives?", opts: ["A luz deve vir de trás para criar efeito dramático","A luz deve sempre vir de frente para você","Qualquer tipo de iluminação serve","Quanto mais escuro, mais profissional"], ans: 1 },
+      { q: "O que é obrigatório no setup mínimo ideal?", opts: ["Câmera DSLR profissional","Microfone condensador de estúdio","Tripé, ring light, celular e internet estável","Fundo verde e softbox"], ans: 2 },
+      { q: "Qual enquadramento é o correto para live?", opts: ["Câmera muito baixa apontando para cima","Câmera na altura dos olhos com meio torso visível","Câmera muito próxima mostrando só o rosto","Câmera muito distante mostrando o ambiente inteiro"], ans: 1 },
+      { q: "Em câmera, qual é a regra de energia?", opts: ["Ficar natural e calmo, sem exageros","Parecer triste para gerar empatia","Parecer 20% mais energético do que na vida real","Manter expressão séria para parecer profissional"], ans: 2 },
+    ]
+  },
+  {
+    id: 3,
+    name: "Regras e Diretrizes",
+    desc: "Evite bans, restrições e punições",
+    lessons: [
+      { id: "3.1", title: "Por Que Diretrizes Importam", sub: "Compliance e consequências", content: `
+        <h3>Uma live banida prejudica tudo</h3>
+        <p>O TikTok monitora lives em tempo real através de sistemas automáticos e revisão humana. Uma live banida não prejudica só você — prejudica sua reputação, crescimento e monetização.</p>
+        <h3>Consequências de infrações</h3>
+        <ul>
+          <li>Advertência</li>
+          <li>Restrição temporária de live</li>
+          <li>Suspensão de LIVE</li>
+          <li>Banimento permanente</li>
+        </ul>
+        <div class="highlight">"Conhecer as regras não é opcional. É parte do trabalho."</div>
+      `},
+      { id: "3.2", title: "Infrações Comuns", sub: "O que gera advertência", content: `
+        <h3>O que pode gerar advertência ou restrição</h3>
+        <ul>
+          <li>Linguagem ofensiva ou agressiva</li>
+          <li>Conteúdo sugestivo ou sexualizado</li>
+          <li>Roupa inadequada</li>
+          <li>Música com copyright ao fundo</li>
+          <li>TV ou filmes visíveis</li>
+          <li>Discussões agressivas</li>
+          <li>Comportamento inadequado</li>
+        </ul>
+        <div class="highlight">"Às vezes não basta não infringir. Também não pode PARECER infringir. Percepção importa."</div>
+      `},
+      { id: "3.3", title: "Infrações Graves e Banimentos", sub: "O que evitar absolutamente", content: `
+        <h3>Infrações que causam banimento grave</h3>
+        <ul>
+          <li>Nudez ou exposição íntima</li>
+          <li>Conteúdo sexual explícito</li>
+          <li>Menores em situação inadequada</li>
+          <li>Crianças sozinhas em live</li>
+          <li>Drogas ou substâncias ilícitas</li>
+          <li>Armas e ameaças</li>
+          <li>Violência explícita</li>
+          <li>Discurso de ódio</li>
+          <li>Fraudes, golpes, spam</li>
+        </ul>
+        <div class="highlight">"Nunca teste os limites da plataforma. Se você precisa perguntar 'será que pode?', provavelmente não deve."</div>
+      `},
+      { id: "3.4", title: "Como Reagir a Punições", sub: "Advertências e recursos", content: `
+        <h3>Ao receber uma advertência</h3>
+        <ul>
+          <li>Pare imediatamente o comportamento suspeito</li>
+          <li>Ajuste enquadramento, ambiente ou atitude</li>
+          <li>Continue a live com calma</li>
+          <li>Registre o ocorrido</li>
+          <li>Reporte à agência</li>
+        </ul>
+        <h3>O que NUNCA fazer</h3>
+        <ul>
+          <li>Discutir com moderação ao vivo</li>
+          <li>Zombar do aviso</li>
+          <li>Insistir no comportamento punido</li>
+        </ul>
+        <div class="highlight">"Advertência é aviso, não sentença. Mas ignorar vira problema."</div>
+      `},
+    ],
+    quiz: [
+      { q: "O que pode gerar uma advertência ou restrição no TikTok Live?", opts: ["Fazer live por mais de 2 horas","Ter muitos viewers ao mesmo tempo","Música com copyright ou roupa inadequada","Usar ring light muito forte"], ans: 2 },
+      { q: "Ao receber uma advertência durante a live, o que você deve fazer PRIMEIRO?", opts: ["Encerrar a live imediatamente","Parar o comportamento suspeito e ajustar a live com calma","Discutir com a moderação ao vivo explicando o contexto","Ignorar, pois sistemas automáticos erram"], ans: 1 },
+      { q: "Qual dessas situações causa banimento permanente?", opts: ["Fazer live em ambiente bagunçado","Ter internet lenta durante a live","Nudez ou conteúdo sexual explícito","Não usar ring light corretamente"], ans: 2 },
+      { q: "Por que 'parecer infringir' também é um problema?", opts: ["Não é um problema, só a infração real conta","A plataforma julga percepção, não só intenção","Apenas a moderação humana avalia contexto","Sistemas automáticos ignoram aparências"], ans: 1 },
+    ]
+  },
+  {
+    id: 4,
+    name: "Performance em Live",
+    desc: "Estrutura, retenção e domínio do chat",
+    lessons: [
+      { id: "4.1", title: "Estrutura de uma Live", sub: "5 blocos para alta performance", content: `
+        <h3>Live de sucesso não é improviso. É estrutura.</h3>
+        <p>Quem liga a câmera sem plano normalmente perde audiência rápido. A estrutura ideal:</p>
+        <h3>Os 5 Blocos</h3>
+        <p><strong>Bloco 1 — Abertura / Hook</strong>: Primeiros 30–60 segundos. Entre com energia e contexto imediato.</p>
+        <p><strong>Bloco 2 — Aquecimento</strong>: Engajar os primeiros viewers que chegam.</p>
+        <p><strong>Bloco 3 — Performance Principal</strong>: Interação, entretenimento, dinâmica principal.</p>
+        <p><strong>Bloco 4 — Monetização / CTA</strong>: Inserção estratégica de gifts e metas.</p>
+        <p><strong>Bloco 5 — Fechamento / Loop</strong>: Encerramento inteligente que gera expectativa.</p>
+        <div class="highlight">"Sem estrutura, você improvisa. Improviso constante gera live inconsistente."</div>
+      `},
+      { id: "4.2", title: "Abertura e Retenção", sub: "Como começar e manter audiência", content: `
+        <h3>Os primeiros segundos são decisivos</h3>
+        <p>Os primeiros segundos da sua live determinam se o TikTok continua entregando ou não.</p>
+        <h3>Como NUNCA começar</h3>
+        <ul>
+          <li>"Oi gente…" com silêncio</li>
+          <li>Ficar esperando pessoas entrarem</li>
+          <li>Olhar para o celular parado sem falar</li>
+        </ul>
+        <h3>Como aumentar retenção</h3>
+        <p><strong>Open Loops:</strong> "Daqui a pouco vou contar algo importante…"</p>
+        <p><strong>Micro Eventos:</strong> Meta nova, desafio, interação, pergunta a cada poucos minutos.</p>
+        <p><strong>Mudança de ritmo:</strong> Trocar assunto periodicamente.</p>
+        <div class="highlight">"Retenção é manter a sensação de que algo está sempre acontecendo."</div>
+      `},
+      { id: "4.3", title: "Controle do Chat", sub: "Lidere a audiência", content: `
+        <h3>Você lidera o chat, não apenas responde</h3>
+        <ul>
+          <li><strong>Chamar o nome das pessoas</strong> — gera conexão real</li>
+          <li><strong>Fazer perguntas frequentes</strong> — mantém o chat ativo</li>
+          <li><strong>Reforçar engajamento</strong> — "Comenta aí se você concorda"</li>
+          <li><strong>Ignorar trolls inteligentemente</strong> — não alimentar caos</li>
+        </ul>
+        <div class="highlight">"O chat deve seguir seu ritmo, não o contrário."</div>
+      `},
+      { id: "4.4", title: "Energia e Encerramento", sub: "Presença magnética e saída inteligente", content: `
+        <h3>A regra de ouro da câmera</h3>
+        <p>Em câmera você precisa parecer 20% mais energético que na vida real. Use a voz com mais projeção e ritmo. Expressão facial viva. Postura firme e gestos naturais.</p>
+        <div class="highlight">"Energia vende. Baixa energia mata live."</div>
+        <h3>Como encerrar corretamente</h3>
+        <p>Nunca simplesmente desligue. Sempre: agradecer a audiência, reforçar a próxima live e criar expectativa para o retorno.</p>
+        <p>Exemplo: "Valeu galera! Amanhã vamos fazer algo ainda melhor. Quem voltar amanhã vai ver novidade."</p>
+      `},
+    ],
+    quiz: [
+      { q: "Qual é o erro mais comum na abertura de uma live?", opts: ["Começar com muita energia","Apresentar a meta da live logo no início","Começar com silêncio esperando pessoas entrarem","Ter ring light acesa durante a abertura"], ans: 2 },
+      { q: "O que é um 'open loop' e para que serve?", opts: ["Um tipo de batalha no TikTok","Uma técnica para criar curiosidade e manter pessoas na live","Um formato de CTA para gifts","Uma configuração técnica do celular"], ans: 1 },
+      { q: "Como você deve tratar o chat durante a live?", opts: ["Apenas responder perguntas pontuais","Ignorar completamente para focar no conteúdo","Liderar o chat, fazendo perguntas e controlando o ritmo","Responder todos os comentários em ordem"], ans: 2 },
+      { q: "Por que encerrar bem a live é importante?", opts: ["Não tem impacto, o que importa é só o começo","Um bom encerramento gera expectativa e traz audiência de volta","Encerrar bem evita punições da plataforma","O algoritmo avalia apenas os primeiros minutos"], ans: 1 },
+    ]
+  },
+  {
+    id: 5,
+    name: "Monetização e Gifts",
+    desc: "Psicologia dos gifts e estratégias de CTA",
+    lessons: [
+      { id: "5.1", title: "Por Que Pessoas Enviam Gifts", sub: "Psicologia da monetização", content: `
+        <h3>Motivações emocionais por trás dos gifts</h3>
+        <p>As pessoas não enviam gifts apenas porque gostam de você. Elas enviam por motivos emocionais:</p>
+        <ul>
+          <li><strong>Reconhecimento</strong> — querem ser vistos e mencionados</li>
+          <li><strong>Status</strong> — querem destaque, liderança no ranking</li>
+          <li><strong>Conexão</strong> — sentem vínculo com o creator</li>
+          <li><strong>Entretenimento</strong> — querem participar da dinâmica</li>
+          <li><strong>Competição</strong> — querem vencer outros viewers</li>
+        </ul>
+        <div class="highlight">"Quem entende emoção monetiza mais do que quem apenas pede presente."</div>
+      `},
+      { id: "5.2", title: "CTA Elegante", sub: "Pedir sem parecer desesperado", content: `
+        <h3>A diferença entre monetizar e mendigar</h3>
+        <p>O que NUNCA fazer: implorar por presente, repetir pedido desesperadamente, agir como se dependesse dos gifts para sobreviver.</p>
+        <h3>Mentalidade correta</h3>
+        <p>Você está conduzindo uma experiência. O gift faz parte da experiência, não é um favor que você pede.</p>
+        <h3>Exemplos de CTA elegante</h3>
+        <ul>
+          <li>"Quem quiser apoiar a live, manda gift pra subir o ranking."</li>
+          <li>"Vamos ver quem pega liderança hoje."</li>
+          <li>"Quem mandar entra no desafio."</li>
+        </ul>
+        <div class="highlight">"Peça com confiança, não com necessidade."</div>
+      `},
+      { id: "5.3", title: "Metas e Gamificação", sub: "Transformar gifts em jogo", content: `
+        <h3>Como criar metas que convertem</h3>
+        <p>Uma boa meta deve ser: clara, visual, alcançável e desejável.</p>
+        <ul>
+          <li>"Batendo 5k em gifts faço desafio X"</li>
+          <li>"Se chegar no ranking Y faço live extra"</li>
+          <li>"Top gifter escolhe tema"</li>
+        </ul>
+        <h3>Formas de gamificar</h3>
+        <ul>
+          <li>Ranking de top gifters — cria competição</li>
+          <li>Metas progressivas — recompensas por etapas</li>
+          <li>Challenges — creator faz algo ao atingir a meta</li>
+          <li>Escolhas interativas — top gifter decide algo</li>
+        </ul>
+        <div class="highlight">"Quanto mais divertida a experiência, mais gifts acontecem."</div>
+      `},
+    ],
+    quiz: [
+      { q: "Qual é a principal razão emocional pela qual pessoas enviam gifts?", opts: ["Obrigação com o creator","Reconhecimento, status e conexão emocional","Porque gifts são baratos","Para ajudar o creator a pagar contas"], ans: 1 },
+      { q: "Como fazer um CTA de gifts de forma profissional?", opts: ["Pedir repetidamente com insistência","Ignorar o assunto e esperar que enviem espontaneamente","Fazer CTA com confiança, integrando ao contexto da live","Mostrar que você precisa financeiramente"], ans: 2 },
+      { q: "O que é gamificação de live?", opts: ["Usar jogos eletrônicos no conteúdo","Criar metas, rankings e desafios que tornam gifts parte de uma experiência","Transmitir jogos ao vivo","Fazer batalhas contra outros creators"], ans: 1 },
+      { q: "Uma boa meta de gifts deve ser:", opts: ["Altíssima para motivar mais envios","Clara, visual, alcançável e com recompensa desejável","Secreta para criar suspense","Repetida em toda live sem mudanças"], ans: 1 },
+    ]
+  },
+  {
+    id: 6,
+    name: "Crescimento e Audiência",
+    desc: "Conteúdo curto, funil e audiência qualificada",
+    lessons: [
+      { id: "6.1", title: "Como o Crescimento Orgânico Funciona", sub: "Consistência vs sorte", content: `
+        <h3>Crescimento não depende de sorte</h3>
+        <p>Depende de consistência e estratégia. Seu crescimento vem da combinação de conteúdo curto, lives consistentes, boa retenção e posicionamento claro.</p>
+        <div class="highlight">"Lives sozinhas raramente escalam rápido. O conteúdo fora da live alimenta o crescimento."</div>
+      `},
+      { id: "6.2", title: "Conteúdo Curto Para Puxar Audiência", sub: "O funil conteúdo → live", content: `
+        <h3>Seu conteúdo curto é o trailer da sua live</h3>
+        <h3>Tipos de conteúdo que funcionam</h3>
+        <ul>
+          <li>Conteúdo de personalidade — mostrar quem você é</li>
+          <li>Conteúdo de opinião — temas que geram comentários</li>
+          <li>Conteúdo de entretenimento — humor, reação, trend</li>
+          <li>Conteúdo de curiosidade — gera interesse</li>
+        </ul>
+        <h3>CTA obrigatório</h3>
+        <p>Exemplos: "Faço live todos os dias às X", "Explico isso melhor na live"</p>
+        <div class="highlight">"Seu conteúdo vende sua live."</div>
+      `},
+      { id: "6.3", title: "Estratégia e Audiência Recorrente", sub: "Rotina diária e comunidade", content: `
+        <h3>Frequência recomendada</h3>
+        <p>2 a 4 vídeos curtos por dia. CTA recorrente para live.</p>
+        <h3>Estrutura ideal de conteúdo</h3>
+        <ul>
+          <li>70% Descoberta — conteúdo para alcance</li>
+          <li>20% Conexão — conteúdo pessoal</li>
+          <li>10% Conversão — convite direto para live</li>
+        </ul>
+        <h3>Como criar audiência recorrente</h3>
+        <ul>
+          <li>Horário fixo de live</li>
+          <li>Bordões e tradições da live</li>
+          <li>Criar antecipação para a próxima live</li>
+        </ul>
+        <div class="highlight">"Quando audiência cria hábito, sua live escala."</div>
+      `},
+    ],
+    quiz: [
+      { q: "O que mais alimenta o crescimento no TikTok Live segundo a Academia Lhama?", opts: ["Apenas a quantidade de lives feitas","A combinação de conteúdo curto + lives consistentes + retenção","Comprar seguidores e fazer batalhas","Fazer lives de no mínimo 4 horas"], ans: 1 },
+      { q: "Qual deve ser a função do conteúdo curto para um streamer?", opts: ["Substituir completamente as lives","Funcionar como trailer da live e direcionar audiência","Mostrar melhores momentos sem fazer CTA","Postar apenas sobre vida pessoal"], ans: 1 },
+      { q: "Qual é a estrutura ideal de distribuição de conteúdo?", opts: ["100% conversão — sempre convidando para live","50% entretenimento e 50% educativo","70% descoberta, 20% conexão, 10% conversão","Postar aleatoriamente sem estratégia"], ans: 2 },
+    ]
+  },
+  {
+    id: 7,
+    name: "Mentalidade e Disciplina",
+    desc: "Consistência, rotina e resiliência",
+    lessons: [
+      { id: "7.1", title: "Hobby vs Profissão", sub: "Mude sua identidade de creator", content: `
+        <h3>A diferença fundamental</h3>
+        <p><strong>Hobby:</strong> faz quando quer, depende de motivação, para fácil.</p>
+        <p><strong>Profissional:</strong> tem rotina, executa mesmo sem vontade, mede performance.</p>
+        <div class="highlight">"A pergunta não é se você gosta de fazer live. É se você quer construir algo sério."</div>
+      `},
+      { id: "7.2", title: "Como Manter Consistência", sub: "Sistema acima de motivação", content: `
+        <h3>Consistência nasce de sistema, não de motivação</h3>
+        <ul>
+          <li><strong>Horário fixo</strong> — agenda previsível</li>
+          <li><strong>Ambiente preparado</strong> — menos fricção para começar</li>
+          <li><strong>Meta semanal</strong> — número claro de lives/horas</li>
+          <li><strong>Accountability</strong> — reportar resultados à agência</li>
+        </ul>
+        <div class="highlight">"Você não precisa sentir vontade. Precisa aparecer."</div>
+      `},
+      { id: "7.3", title: "Rotina e Resiliência", sub: "Alta performance e fases ruins", content: `
+        <h3>Estrutura de rotina recomendada</h3>
+        <p><strong>Antes da live:</strong> preparar setup, revisar pauta, aquecer energia.</p>
+        <p><strong>Durante o dia:</strong> produzir conteúdo, interagir com audiência, estudar performance.</p>
+        <p><strong>Pós-live:</strong> analisar resultados, registrar aprendizados, ajustar.</p>
+        <h3>Como lidar com fases ruins</h3>
+        <p>Queda de audiência, menos gifts, lives ruins e desmotivação são <strong>normais</strong>. Não entre em pânico. Analise dados, ajuste e continue.</p>
+        <div class="highlight">"Profissionais ajustam. Amadores entram em crise."</div>
+      `},
+    ],
+    quiz: [
+      { q: "Qual é a diferença principal entre tratar live como hobby vs profissão?", opts: ["A duração das lives","O equipamento utilizado","O profissional tem rotina e executa mesmo sem vontade","O hobby ganha mais dinheiro"], ans: 2 },
+      { q: "De onde nasce a consistência segundo a Academia Lhama?", opts: ["De muita motivação e paixão","De sistema e rotina estruturada","De equipamento profissional","De ter muitos seguidores"], ans: 1 },
+      { q: "Como um creator profissional deve reagir a uma fase ruim?", opts: ["Desistir e recomeçar do zero","Postar menos para não queimar o perfil","Analisar dados, ajustar e continuar","Entrar em pânico e mudar completamente o estilo"], ans: 2 },
+    ]
+  },
+  {
+    id: 8,
+    name: "Nível Avançado e Escala",
+    desc: "Battles, collabs, branding e top performance",
+    lessons: [
+      { id: "8.1", title: "Battles Estratégicas", sub: "Como usar battles para crescer", content: `
+        <h3>Battles como acelerador de crescimento</h3>
+        <p>Battles não são apenas entretenimento. Quando usadas corretamente, são aceleradores de crescimento.</p>
+        <h3>Benefícios das battles</h3>
+        <ul>
+          <li>Exposição cruzada de audiência</li>
+          <li>Competição que aumenta gifts</li>
+          <li>Mais energia na live</li>
+        </ul>
+        <h3>Como escolher battles certas</h3>
+        <p>Faça battles com pessoas de nível parecido ou superior, alinhadas ao seu público, com boa reputação e que tragam valor real.</p>
+        <div class="highlight">"Battle boa expande sua audiência. Battle ruim só consome tempo."</div>
+      `},
+      { id: "8.2", title: "Collabs e Networking", sub: "Crescimento via parcerias", content: `
+        <h3>Collab bem feita acelera meses em dias</h3>
+        <h3>Tipos de collab</h3>
+        <ul>
+          <li>Live conjunta — conversa, tema, desafio</li>
+          <li>Conteúdo conjunto — vídeos, trends, reações</li>
+          <li>Participações especiais — convidados</li>
+        </ul>
+        <div class="highlight">"Networking estratégico cresce mais rápido que esforço isolado."</div>
+        <h3>Como fazer networking correto</h3>
+        <p>Seja profissional, pontual e respeitoso. Agregar valor antes de pedir. Sua reputação abre ou fecha portas.</p>
+      `},
+      { id: "8.3", title: "Branding e Top Performance", sub: "Seja memorável e escale", content: `
+        <h3>Elementos de branding pessoal</h3>
+        <ul>
+          <li>Visual reconhecível — setup, estilo, cores</li>
+          <li>Bordões e frases repetíveis</li>
+          <li>Personalidade clara — energia, humor, posicionamento</li>
+          <li>Nicho e tema definidos</li>
+        </ul>
+        <div class="highlight">"Se você parece genérico, será esquecido."</div>
+        <h3>Características de top performers</h3>
+        <ul>
+          <li>Consistência extrema — aparecem sempre</li>
+          <li>Energia elevada</li>
+          <li>Adaptabilidade rápida</li>
+          <li>Obsessão por melhoria — revisam métricas e buscam feedback</li>
+        </ul>
+      `},
+    ],
+    quiz: [
+      { q: "Quais battles você deve escolher estrategicamente?", opts: ["Qualquer creator disponível para batalhar","Apenas creators com menos seguidores que você","Creators de nível parecido ou superior, alinhados ao seu público","Sempre o creator com mais viewers no momento"], ans: 2 },
+      { q: "O que é branding pessoal para streamers?", opts: ["Ter um logo bonito","Criar identidade reconhecível através de visual, bordões e personalidade clara","Usar o nome da agência em todas as lives","Apenas ter bom equipamento"], ans: 1 },
+      { q: "O que diferencia um top performer dos demais?", opts: ["Sorte e viralização aleatória","Ter o melhor equipamento disponível","Consistência extrema, alta energia e obsessão por melhoria","Fazer apenas lives longas"], ans: 2 },
+    ]
+  },
+];
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let state = {
+  user: null,
+  startDate: null,
+  modulesProgress: {}, // { moduleIndex: { lessonsCompleted: Set, testPassed: bool, testScore: null } }
+};
+
+let currentModuleIndex = 0;
+let currentLessonIndex = null;
+let testAnswers = {};
+let testSubmitted = false;
+
+// ════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════
+function saveState() {
+  const toSave = {
+    ...state,
+    modulesProgress: Object.fromEntries(
+      Object.entries(state.modulesProgress).map(([k,v]) => [k, {
+        ...v,
+        lessonsCompleted: [...v.lessonsCompleted]
+      }])
+    )
+  };
+  localStorage.setItem('lhama_state', JSON.stringify(toSave));
+}
+
+function loadState() {
+  const raw = localStorage.getItem('lhama_state');
+  if (!raw) return false;
+  try {
+    const parsed = JSON.parse(raw);
+    state = {
+      ...parsed,
+      modulesProgress: Object.fromEntries(
+        Object.entries(parsed.modulesProgress || {}).map(([k,v]) => [k, {
+          ...v,
+          lessonsCompleted: new Set(v.lessonsCompleted || [])
+        }])
+      )
+    };
+    return true;
+  } catch(e) { return false; }
+}
+
+// ════════════════════════════════════════
+//  AUTH (simulado — sem SDK real)
+// ════════════════════════════════════════
+function loginWithGoogle() {
+  // Simula login com Google (popup simulado)
+  const name = prompt("Simular Login Google\n\nDigite seu nome completo (em produção, use Google OAuth):");
+  if (!name || !name.trim()) return;
+
+  const loaded = loadState();
+  if (!loaded || state.user !== name.trim()) {
+    // Novo usuário
+    state = {
+      user: name.trim(),
+      startDate: new Date().toISOString(),
+      modulesProgress: {}
+    };
+    // Inicializa todos os módulos
+    MODULES.forEach((_, i) => {
+      state.modulesProgress[i] = { lessonsCompleted: new Set(), testPassed: false, testScore: null };
+    });
+    saveState();
+  }
+  showDashboard();
+}
+
+function logout() {
+  showScreen('screen-login');
+}
+
+// ════════════════════════════════════════
+//  SCREENS
+// ════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════
+//  DEADLINE
+// ════════════════════════════════════════
+function checkDeadline() {
+  if (!state.startDate) return false;
+  const start = new Date(state.startDate);
+  const now = new Date();
+  const diffMs = now - start;
+  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  return diffDays >= 7;
+}
+
+function getDaysLeft() {
+  if (!state.startDate) return 7;
+  const start = new Date(state.startDate);
+  const deadline = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const now = new Date();
+  const diffMs = deadline - now;
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  return Math.max(0, diffDays);
+}
+
+function getDeadlineDate() {
+  if (!state.startDate) return '—';
+  const start = new Date(state.startDate);
+  const deadline = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
+  return deadline.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// ════════════════════════════════════════
+//  PROGRESS
+// ════════════════════════════════════════
+function getTotalProgress() {
+  let total = 0, done = 0;
+  MODULES.forEach((mod, i) => {
+    const p = state.modulesProgress[i];
+    total += mod.lessons.length + 1; // lessons + test
+    if (p) {
+      done += p.lessonsCompleted.size;
+      if (p.testPassed) done += 1;
+    }
+  });
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+function isModuleUnlocked(index) {
+  if (index === 0) return true;
+  const prev = state.modulesProgress[index - 1];
+  return prev && prev.testPassed;
+}
+
+function isModuleCompleted(index) {
+  const p = state.modulesProgress[index];
+  return p && p.testPassed;
+}
+
+function isModuleInProgress(index) {
+  const p = state.modulesProgress[index];
+  if (!p) return false;
+  return p.lessonsCompleted.size > 0 && !p.testPassed;
+}
+
+function isCourseComplete() {
+  return MODULES.every((_, i) => isModuleCompleted(i));
+}
+
+// ════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════
+function showDashboard() {
+  if (!state.user) { showScreen('screen-login'); return; }
+
+  if (checkDeadline() && !isCourseComplete()) {
+    showScreen('screen-expired');
+    return;
+  }
+
+  if (isCourseComplete()) {
+    // Show certificate option
+  }
+
+  // Update topbar
+  const initials = state.user.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-name-display').textContent = state.user.split(' ')[0];
+  document.getElementById('hero-name').textContent = state.user.split(' ')[0];
+
+  const daysLeft = getDaysLeft();
+  const deadlinePill = document.getElementById('deadline-pill');
+  if (daysLeft <= 2) {
+    deadlinePill.className = 'deadline-pill';
+    deadlinePill.textContent = `⚠️ ${daysLeft} dia${daysLeft !== 1 ? 's' : ''} restante${daysLeft !== 1 ? 's' : ''}`;
+  } else {
+    deadlinePill.className = 'deadline-pill ok';
+    deadlinePill.textContent = `✓ ${daysLeft} dias restantes`;
+  }
+
+  document.getElementById('deadline-display').textContent = getDeadlineDate();
+
+  const pct = getTotalProgress();
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // Render modules
+  const list = document.getElementById('modules-list');
+  list.innerHTML = '';
+
+  MODULES.forEach((mod, i) => {
+    const unlocked = isModuleUnlocked(i);
+    const completed = isModuleCompleted(i);
+    const inProgress = isModuleInProgress(i);
+
+    let statusClass = 'locked';
+    let badgeClass = 'badge-locked';
+    let badgeText = '🔒 Bloqueado';
+
+    if (completed) { statusClass = 'completed'; badgeClass = 'badge-done'; badgeText = '✓ Concluído'; }
+    else if (inProgress) { statusClass = 'in-progress'; badgeClass = 'badge-progress'; badgeText = '▶ Em andamento'; }
+    else if (unlocked) { statusClass = 'active'; badgeClass = 'badge-available'; badgeText = '→ Disponível'; }
+
+    const card = document.createElement('div');
+    card.className = `module-card ${statusClass}`;
+    card.innerHTML = `
+      <div class="module-header" onclick="${unlocked ? `showModule(${i})` : ''}">
+        <div class="module-num">${completed ? '✓' : (i + 1)}</div>
+        <div class="module-info">
+          <div class="module-name">Módulo ${i+1} — ${mod.name}</div>
+          <div class="module-desc">${mod.desc}</div>
+        </div>
+        <div class="module-badge ${badgeClass}">${badgeText}</div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  // Add certificate button if complete
+  if (isCourseComplete()) {
+    const certDiv = document.createElement('div');
+    certDiv.style.cssText = 'text-align:center;margin-top:2rem;padding:2rem;background:linear-gradient(135deg,#1A1F3C,#2A3060);border-radius:20px;';
+    certDiv.innerHTML = `
+      <div style="font-size:1.1rem;font-weight:700;color:white;font-family:Syne,sans-serif;margin-bottom:0.5rem;">🎉 Parabéns! Você concluiu o curso!</div>
+      <div style="font-size:0.85rem;color:rgba(255,255,255,0.55);margin-bottom:1.5rem;">Seu certificado está pronto para download.</div>
+      <button onclick="showCertificate()" style="background:#E8621A;color:white;border:none;padding:0.9rem 2rem;border-radius:12px;font-family:DM Sans,sans-serif;font-weight:700;font-size:1rem;cursor:pointer;">🏆 Ver Certificado</button>
+    `;
+    list.appendChild(certDiv);
+  }
+
+  showScreen('screen-dashboard');
+}
+
+// ════════════════════════════════════════
+//  MODULE VIEW
+// ════════════════════════════════════════
+function showModule(index) {
+  currentModuleIndex = index;
+  currentLessonIndex = null;
+  const mod = MODULES[index];
+  const progress = state.modulesProgress[index];
+
+  document.getElementById('module-topbar-title').innerHTML = `<span>M${index+1}</span> — ${mod.name}`;
+
+  const lessonList = document.getElementById('lesson-list');
+  lessonList.innerHTML = '';
+
+  mod.lessons.forEach((lesson, li) => {
+    const done = progress && progress.lessonsCompleted.has(li);
+    const item = document.createElement('div');
+    item.className = `lesson-item ${done ? 'completed' : ''}`;
+    item.onclick = () => showLesson(index, li);
+    item.innerHTML = `
+      <div class="lesson-check">${done ? '✓' : ''}</div>
+      <div class="lesson-info">
+        <div class="lesson-title">Aula ${lesson.id} — ${lesson.title}</div>
+        <div class="lesson-sub">${lesson.sub}</div>
+      </div>
+    `;
+    lessonList.appendChild(item);
+  });
+
+  document.getElementById('lesson-content-area').innerHTML = '';
+
+  // Test / start test button
+  const testArea = document.getElementById('start-test-area');
+  const allDone = progress && progress.lessonsCompleted.size >= mod.lessons.length;
+
+  if (progress && progress.testPassed) {
+    testArea.innerHTML = `
+      <div style="background:#E8F5EF;border:1px solid rgba(26,122,74,0.3);border-radius:16px;padding:1.5rem;text-align:center;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">✅</div>
+        <div style="font-family:Syne,sans-serif;font-weight:700;color:#1A7A4A;font-size:1rem;margin-bottom:4px;">Módulo Concluído!</div>
+        <div style="font-size:0.82rem;color:#1A7A4A;">Teste aprovado com ${progress.testScore}% de acerto</div>
+      </div>`;
+  } else if (allDone) {
+    testArea.innerHTML = `
+      <div style="background:linear-gradient(135deg,#1A1F3C,#2A3060);border-radius:16px;padding:1.5rem;text-align:center;margin-top:1rem;">
+        <div style="font-family:Syne,sans-serif;font-weight:700;color:white;margin-bottom:0.5rem;">Todas as aulas concluídas!</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.55);margin-bottom:1.25rem;">Faça o teste para desbloquear o próximo módulo</div>
+        <button onclick="showTest(${index})" style="background:#E8621A;color:white;border:none;padding:0.85rem 2rem;border-radius:12px;font-family:DM Sans,sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;">Fazer Teste do Módulo →</button>
+      </div>`;
+  } else {
+    const remaining = mod.lessons.length - (progress ? progress.lessonsCompleted.size : 0);
+    testArea.innerHTML = `
+      <div style="background:var(--gray-100);border-radius:12px;padding:1rem;text-align:center;color:var(--gray-400);font-size:0.82rem;margin-top:0.5rem;">
+        Conclua todas as aulas para liberar o teste (${remaining} restante${remaining !== 1 ? 's' : ''})
+      </div>`;
+  }
+
+  showScreen('screen-module');
+}
+
+function showLesson(moduleIndex, lessonIndex) {
+  currentLessonIndex = lessonIndex;
+  const mod = MODULES[moduleIndex];
+  const lesson = mod.lessons[lessonIndex];
+  const progress = state.modulesProgress[moduleIndex];
+  const done = progress && progress.lessonsCompleted.has(lessonIndex);
+
+  // Highlight selected lesson
+  document.querySelectorAll('.lesson-item').forEach((item, i) => {
+    item.style.background = i === lessonIndex ? '#FFF5EF' : '';
+    item.style.borderColor = i === lessonIndex ? 'rgba(232,98,26,0.3)' : '';
+  });
+
+  const area = document.getElementById('lesson-content-area');
+  area.innerHTML = `
+    <div class="lesson-content-box active">
+      <div class="lc-header">
+        <div class="lc-tag">Aula ${lesson.id}</div>
+        <div class="lc-title">${lesson.title}</div>
+      </div>
+      <div class="lc-body">${lesson.content}</div>
+      <button class="mark-done-btn" id="mark-done-btn" onclick="markLessonDone(${moduleIndex},${lessonIndex})" ${done ? 'disabled' : ''}>
+        ${done ? '✓ Aula concluída' : 'Marcar como concluída →'}
+      </button>
+    </div>
+  `;
+
+  area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function markLessonDone(moduleIndex, lessonIndex) {
+  const progress = state.modulesProgress[moduleIndex];
+  progress.lessonsCompleted.add(lessonIndex);
+  saveState();
+  showModule(moduleIndex);
+  // Re-show lesson content
+  setTimeout(() => showLesson(moduleIndex, lessonIndex), 50);
+}
+
+// ════════════════════════════════════════
+//  TEST
+// ════════════════════════════════════════
+function showTest(index) {
+  currentModuleIndex = index;
+  testAnswers = {};
+  testSubmitted = false;
+
+  const mod = MODULES[index];
+  document.getElementById('test-module-name').textContent = mod.name;
+
+  const container = document.getElementById('test-container');
+  container.innerHTML = `
+    <div class="test-header-box">
+      <h2>Teste — ${mod.name}</h2>
+      <p>${mod.quiz.length} questões • Mínimo 70% para aprovação</p>
+    </div>
+    <div id="questions-area"></div>
+    <button class="submit-test-btn" id="submit-btn" onclick="submitTest()" disabled>Enviar Respostas</button>
+  `;
+
+  const qArea = document.getElementById('questions-area');
+  mod.quiz.forEach((q, qi) => {
+    const letters = ['A','B','C','D'];
+    const opts = q.opts.map((opt, oi) => `
+      <li class="option-item" id="opt-${qi}-${oi}" onclick="selectOption(${qi},${oi})">
+        <span class="option-letter">${letters[oi]}</span>
+        ${opt}
+      </li>
+    `).join('');
+    qArea.innerHTML += `
+      <div class="question-card">
+        <div class="question-num">Questão ${qi+1} de ${mod.quiz.length}</div>
+        <div class="question-text">${q.q}</div>
+        <ul class="options-list">${opts}</ul>
+      </div>
+    `;
+  });
+
+  showScreen('screen-test');
+}
+
+function selectOption(qi, oi) {
+  if (testSubmitted) return;
+  const mod = MODULES[currentModuleIndex];
+
+  // Clear previous selection for this question
+  mod.quiz[qi].opts.forEach((_, i) => {
+    const el = document.getElementById(`opt-${qi}-${i}`);
+    if (el) el.classList.remove('selected');
+  });
+
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  testAnswers[qi] = oi;
+
+  // Enable submit if all answered
+  const submitBtn = document.getElementById('submit-btn');
+  if (Object.keys(testAnswers).length === mod.quiz.length) {
+    submitBtn.disabled = false;
+  }
+}
+
+function submitTest() {
+  if (testSubmitted) return;
+  testSubmitted = true;
+
+  const mod = MODULES[currentModuleIndex];
+  let correct = 0;
+
+  mod.quiz.forEach((q, qi) => {
+    const selected = testAnswers[qi];
+    const letters = ['A','B','C','D'];
+    mod.quiz[qi].opts.forEach((_, oi) => {
+      const el = document.getElementById(`opt-${qi}-${oi}`);
+      if (!el) return;
+      el.classList.remove('selected');
+      if (oi === q.ans) el.classList.add('correct');
+      else if (oi === selected && selected !== q.ans) el.classList.add('wrong');
+    });
+    if (selected === q.ans) correct++;
+  });
+
+  const score = Math.round((correct / mod.quiz.length) * 100);
+  const passed = score >= 70;
+
+  // Save progress
+  const progress = state.modulesProgress[currentModuleIndex];
+  if (passed && !progress.testPassed) {
+    progress.testPassed = true;
+    progress.testScore = score;
+    // Mark all lessons done
+    mod.lessons.forEach((_, li) => progress.lessonsCompleted.add(li));
+    saveState();
+  }
+  if (!passed) {
+    progress.testScore = score;
+    saveState();
+  }
+
+  // Show result
+  document.getElementById('submit-btn').style.display = 'none';
+
+  const resultHtml = `
+    <div class="result-box">
+      <div class="result-score ${passed ? 'pass' : 'fail'}">${score}%</div>
+      <div class="result-label">${passed ? '🎉 Aprovado!' : '❌ Não aprovado'}</div>
+      <div class="result-sub">${correct} de ${mod.quiz.length} corretas • ${passed ? 'Próximo módulo desbloqueado!' : 'Você precisa de 70% para passar.'}</div>
+    </div>
+    <div class="result-actions">
+      ${passed
+        ? `<button class="btn-primary" onclick="showDashboard()">← Ir para o Painel</button>`
+        : `<button class="btn-primary" onclick="showTest(${currentModuleIndex})">↺ Tentar novamente</button>
+           <button class="btn-secondary" onclick="showModule(${currentModuleIndex})">Revisar aulas</button>`
+      }
+    </div>
+  `;
+
+  document.getElementById('test-container').insertAdjacentHTML('afterbegin', resultHtml);
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════
+//  CERTIFICATE
+// ════════════════════════════════════════
+function showCertificate() {
+  document.getElementById('cert-user-name').textContent = state.user;
+  const now = new Date();
+  document.getElementById('cert-date').textContent = `Data de conclusão: ${now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+  showScreen('screen-certificate');
+}
+
+function downloadCertificate() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+    // Background
+    doc.setFillColor(26, 31, 60);
+    doc.rect(0, 0, 297, 210, 'F');
+
+    // Orange border
+    doc.setDrawColor(232, 98, 26);
+    doc.setLineWidth(3);
+    doc.rect(10, 10, 277, 190);
+    doc.setLineWidth(1);
+    doc.rect(13, 13, 271, 184);
+
+    // Title
+    doc.setTextColor(232, 98, 26);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('🦙 ACADEMIA LHAMA', 148.5, 35, { align: 'center' });
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(28);
+    doc.text('CERTIFICADO DE CONCLUSÃO', 148.5, 55, { align: 'center' });
+
+    doc.setTextColor(200, 200, 200);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Curso de Formação de Streamers TikTok Live', 148.5, 67, { align: 'center' });
+
+    // Divider
+    doc.setDrawColor(232, 98, 26);
+    doc.setLineWidth(0.5);
+    doc.line(50, 75, 247, 75);
+
+    // Certifies
+    doc.setTextColor(180, 180, 180);
+    doc.setFontSize(11);
+    doc.text('Certificamos que', 148.5, 90, { align: 'center' });
+
+    // Name
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(30);
+    doc.setFont('helvetica', 'bold');
+    doc.text(state.user, 148.5, 108, { align: 'center' });
+
+    // Course description
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(200, 200, 200);
+    doc.text('concluiu com aprovação o Curso de Formação de Streamers TikTok Live', 148.5, 122, { align: 'center' });
+    doc.text('dominando fundamentos de performance, monetização e crescimento em TikTok LIVE.', 148.5, 130, { align: 'center' });
+
+    // Date
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    doc.setFontSize(10);
+    doc.setTextColor(150, 150, 150);
+    doc.text(`Data de conclusão: ${dateStr}`, 148.5, 148, { align: 'center' });
+
+    // Seal circle
+    doc.setDrawColor(232, 98, 26);
+    doc.setLineWidth(2);
+    doc.circle(148.5, 170, 18);
+    doc.setTextColor(232, 98, 26);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CURSO', 148.5, 165, { align: 'center' });
+    doc.text('CONCLUÍDO', 148.5, 171, { align: 'center' });
+    doc.text('✓', 148.5, 177, { align: 'center' });
+
+    doc.save(`certificado-academia-lhama-${state.user.replace(/ /g,'-').toLowerCase()}.pdf`);
+  } catch(e) {
+    alert('Certificado gerado! (Para download real, integre com servidor)');
+  }
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const loaded = loadState();
+  if (loaded && state.user) {
+    showDashboard();
+  } else {
+    showScreen('screen-login');
+  }
+});
+</script>
+</body>
+</html>
